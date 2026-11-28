@@ -4,7 +4,7 @@ import { eventService } from "./event.service";
 
 const createEvent = async (req: Request, res: Response) => {
   try {
-    const result = await eventService.createEventIntoDB(req.body);
+    const result = await eventService.createEventIntoDB(req.body, req.user.id);
 
     sendResponse(res, {
       statusCode: 201,
@@ -14,7 +14,7 @@ const createEvent = async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     sendResponse(res, {
-      statusCode: 500,
+      statusCode: error.statusCode,
       success: false,
       message: error.message,
     });
@@ -23,7 +23,9 @@ const createEvent = async (req: Request, res: Response) => {
 
 const getAllEvents = async (req: Request, res: Response) => {
   try {
-    const result = await eventService.getAllEventsFromDB();
+    const { search } = req.query;
+
+    const result = await eventService.getAllEventsFromDB(search as string);
 
     sendResponse(res, {
       statusCode: 200,
@@ -33,7 +35,31 @@ const getAllEvents = async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     sendResponse(res, {
-      statusCode: 500,
+      statusCode: error.statusCode,
+      success: false,
+      message: error.message,
+      error: error,
+    });
+  }
+};
+
+const getSingleEvent = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    const eventId = Number(id);
+
+    const result = await eventService.getSingleEventFromDB(eventId);
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event retrieved successfully!",
+      data: result,
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: error.statusCode,
       success: false,
       message: error.message,
       error: error,
@@ -44,4 +70,5 @@ const getAllEvents = async (req: Request, res: Response) => {
 export const eventController = {
   createEvent,
   getAllEvents,
+  getSingleEvent,
 };

@@ -31,7 +31,7 @@ export const initDB = async () => {
         total_seats INT NOT NULL CHECK(total_seats>0),
         available_seats INT NOT NULL CHECK(available_seats>=0 AND available_seats<=total_seats),
         price DECIMAL(10,2) NOT NULL CHECK(price>=0),
-        organizer_id INT REFERENCES userS(id) ON DELETE CASCADE,
+        organizer_id INT NOT NULL REFERENCES userS(id) ON DELETE CASCADE,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );

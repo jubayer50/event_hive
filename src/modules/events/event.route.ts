@@ -15,4 +15,6 @@ eventRoute.post(
 
 eventRoute.get("/", eventController.getAllEvents);
 
+eventRoute.get("/:id", eventController.getSingleEvent);
+
 export default eventRoute;

@@ -19,10 +19,10 @@ app.use(cors(corsOptions));
 
 app.use(express.json());
 
+app.use(globalErrorHandler);
+
 app.use("/api/v1/auth/", authRoute);
 app.use("/api/v1/events", eventRoute);
-
-app.use(globalErrorHandler);
 
 app.get("/", (req: Request, res: Response) => {
   res.send({

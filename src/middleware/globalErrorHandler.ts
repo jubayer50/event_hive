@@ -9,6 +9,8 @@ const globalErrorHandler = (
 ) => {
   const statusCode = err.statusCode || 500;
 
+  console.log("glob", statusCode);
+
   sendResponse(res, {
     statusCode: statusCode,
     success: false,
