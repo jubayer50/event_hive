@@ -42,7 +42,33 @@ const eventBook = async (req: Request, res: Response) => {
   }
 };
 
+const cancelBook = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    const result = await bookingService.cancelEventBookFromDB(
+      Number(id),
+      req.user.id,
+    );
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Booking cancelled successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: error.statusCode || 500,
+      success: false,
+      message: error.message,
+      error: error,
+    });
+  }
+};
+
 export const bookingController = {
   getAllEventBook,
   eventBook,
+  cancelBook,
 };

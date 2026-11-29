@@ -14,4 +14,10 @@ eventBookRoute.post(
   bookingController.eventBook,
 );
 
+eventBookRoute.patch(
+  "/:id/cancel",
+  authMiddleware,
+  bookingController.cancelBook,
+);
+
 export default eventBookRoute;

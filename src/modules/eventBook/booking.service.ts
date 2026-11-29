@@ -129,7 +129,110 @@ const eventBookIntoDB = async (payload: IBooked, attendee_id: number) => {
   }
 };
 
+const cancelEventBookFromDB = async (
+  event_book_id: number,
+  attendee_id: number,
+) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const eventBookResult = await client.query(
+      `
+      SELECT 
+      id,
+      event_id,
+      attendee_id,
+      tickets_booked,
+      status
+      FROM  bookings
+      WHERE  id=$1
+      FOR UPDATE
+      `,
+      [event_book_id],
+    );
+
+    // check booking data is exists or not
+    if (eventBookResult.rowCount === 0) {
+      throw new AppError(404, "Booking data not found!");
+    }
+
+    const booking = eventBookResult.rows[0];
+
+    // check this book data owner
+    if (Number(booking.attendee_id) !== Number(attendee_id)) {
+      throw new AppError(403, "Your are not allowed to cancel this booking!");
+    }
+
+    // check booking cancel or not
+    if (booking.status === "cancelled") {
+      throw new AppError(409, "Booking already is cancelled!");
+    }
+
+    // find event and lock row
+    const eventResult = await client.query(
+      `
+      SELECT 
+      id,
+      date,
+      (date <= NOW()) AS has_passed
+      FROM events
+      WHERE id=$1
+      `,
+      [booking.event_id],
+    );
+
+    // check event is exist or not
+    if (eventResult.rowCount === 0) {
+      throw new AppError(404, "Event not found!");
+    }
+
+    const event = eventResult.rows[0];
+
+    // check event date
+    if (event.has_passed) {
+      throw new AppError(
+        400,
+        "Cannot cancel booking after the event has started!",
+      );
+    }
+
+    // update booking
+    const updateBooking = await client.query(
+      `
+      UPDATE bookings
+      SET 
+      status = 'cancelled'
+      WHERE id=$1
+      RETURNING *
+      `,
+      [event_book_id],
+    );
+
+    // restore available seats
+    await client.query(
+      `
+      UPDATE events
+      SET available_seats = available_seats + $1
+      WHERE id=$2
+      `,
+      [booking.tickets_booked, booking.event_id],
+    );
+
+    await client.query("COMMIT");
+
+    return updateBooking.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 export const bookingService = {
   getEventBookFromDB,
   eventBookIntoDB,
+  cancelEventBookFromDB,
 };
