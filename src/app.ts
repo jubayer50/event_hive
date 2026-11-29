@@ -7,6 +7,7 @@ import cors from "cors";
 import authRoute from "./modules/auth/auth.route";
 import globalErrorHandler from "./middleware/globalErrorHandler";
 import eventRoute from "./modules/events/event.route";
+import eventBookRoute from "./modules/eventBook/booking.route";
 
 const app: Application = express();
 
@@ -23,6 +24,7 @@ app.use(globalErrorHandler);
 
 app.use("/api/v1/auth/", authRoute);
 app.use("/api/v1/events", eventRoute);
+app.use("/api/v1/bookings", eventBookRoute);
 
 app.get("/", (req: Request, res: Response) => {
   res.send({

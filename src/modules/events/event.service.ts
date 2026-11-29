@@ -79,8 +79,20 @@ const getSingleEventFromDB = async (eventId: number) => {
   return result.rows[0];
 };
 
+const deleteEventFromDB = async (eventId: number) => {
+  const result = await pool.query(
+    `
+    DELETE FROM events WHERE id=$1
+    `,
+    [eventId],
+  );
+
+  return result;
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
+  deleteEventFromDB,
 };
