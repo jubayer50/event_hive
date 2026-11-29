@@ -2,6 +2,26 @@ import type { Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse";
 import { bookingService } from "./booking.service";
 
+const getAllEventBook = async (req: Request, res: Response) => {
+  try {
+    const result = await bookingService.getEventBookFromDB(req.user.id);
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Bookings retrieved successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: error.statusCode,
+      success: false,
+      message: error.message,
+      error: error,
+    });
+  }
+};
+
 const eventBook = async (req: Request, res: Response) => {
   try {
     const result = await bookingService.eventBookIntoDB(req.body, req.user.id);
@@ -23,5 +43,6 @@ const eventBook = async (req: Request, res: Response) => {
 };
 
 export const bookingController = {
+  getAllEventBook,
   eventBook,
 };

@@ -5,6 +5,8 @@ import verifyUserRole from "../../middleware/verifyUserRole";
 
 const eventBookRoute = Router();
 
+eventBookRoute.get("/", authMiddleware, bookingController.getAllEventBook);
+
 eventBookRoute.post(
   "/",
   authMiddleware,

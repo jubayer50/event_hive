@@ -2,6 +2,33 @@ import { pool } from "../../db";
 import AppError from "../../utils/AppError";
 import type { IBooked } from "./booking.interface";
 
+const getEventBookFromDB = async (attendee_id: number) => {
+  const result = await pool.query(
+    `
+    SELECT bookings.*,
+    JSON_BUILD_OBJECT(
+      'id', events.id,
+      'title', events.title,
+      'date', events.date,
+      'location', events.location
+    ) AS events
+    FROM bookings
+    JOIN events
+    ON bookings.event_id = events.id
+    WHERE bookings.attendee_id=$1
+
+    ORDER BY bookings.created_at DESC 
+    `,
+    [attendee_id],
+  );
+
+  if (result.rowCount === 0) {
+    throw new AppError(404, "Data not found!");
+  }
+
+  return result.rows;
+};
+
 const eventBookIntoDB = async (payload: IBooked, attendee_id: number) => {
   const { event_id, tickets_booked } = payload;
 
@@ -81,8 +108,8 @@ const eventBookIntoDB = async (payload: IBooked, attendee_id: number) => {
       SELECT 
       id,
       $2,
-      $3,
-      price * $3,
+      $3::INT,
+      price * $3::INT,
       'confirmed'
       FROM events
       WHERE id=$1
@@ -103,5 +130,6 @@ const eventBookIntoDB = async (payload: IBooked, attendee_id: number) => {
 };
 
 export const bookingService = {
+  getEventBookFromDB,
   eventBookIntoDB,
 };
