@@ -8,31 +8,40 @@ const authMiddleware = async (
   res: Response,
   next: NextFunction,
 ) => {
-  const { authorization } = req.headers;
+  try {
+    const { authorization } = req.headers;
 
-  if (!authorization?.startsWith("Bearer")) {
-    return sendResponse(res, {
-      statusCode: 401,
+    if (!authorization?.startsWith("Bearer")) {
+      return sendResponse(res, {
+        statusCode: 401,
+        success: false,
+        message: "unauthorized",
+      });
+    }
+
+    const token = authorization?.split(" ")[1];
+
+    if (!token) {
+      return sendResponse(res, {
+        statusCode: 401,
+        success: false,
+        message: "unauthorized",
+      });
+    }
+
+    const decoded = jwtHelper.verifyToken(token) as JwtPayload;
+
+    req.user = decoded;
+
+    next();
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: error.statusCode || 401,
       success: false,
-      message: "unauthorized",
+      message: error.message,
+      error: error,
     });
   }
-
-  const token = authorization?.split(" ")[1];
-
-  if (!token) {
-    return sendResponse(res, {
-      statusCode: 401,
-      success: false,
-      message: "unauthorized",
-    });
-  }
-
-  const decoded = jwtHelper.verifyToken(token) as JwtPayload;
-
-  req.user = decoded;
-
-  next();
 };
 
 export default authMiddleware;

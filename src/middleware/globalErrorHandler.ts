@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import sendResponse from "../utils/sendResponse";
+import { JsonWebTokenError, TokenExpiredError } from "jsonwebtoken";
 
 const globalErrorHandler = (
   err: any,
@@ -9,7 +10,23 @@ const globalErrorHandler = (
 ) => {
   const statusCode = err.statusCode || 500;
 
-  console.log("glob", statusCode);
+  if (err instanceof TokenExpiredError) {
+    return sendResponse(res, {
+      statusCode: 401,
+      success: false,
+      message: "Token expired",
+      error: err,
+    });
+  }
+
+  if (err instanceof JsonWebTokenError) {
+    sendResponse(res, {
+      statusCode: 401,
+      success: false,
+      message: "Invalid token",
+      error: err,
+    });
+  }
 
   sendResponse(res, {
     statusCode: statusCode,
