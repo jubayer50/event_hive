@@ -73,9 +73,7 @@ const deleteEvent = async (req: Request, res: Response) => {
 
     const eventId = Number(id);
 
-    const result = await eventService.deleteEventFromDB(eventId);
-
-    console.log("event con delete :", result);
+    const result = await eventService.deleteEventFromDB(eventId, req.user.id);
 
     sendResponse(res, {
       statusCode: 200,

@@ -1,5 +1,6 @@
 import { pool } from "../../db";
 import AppError from "../../utils/AppError";
+import sendResponse from "../../utils/sendResponse";
 import type { IEvent } from "./event.interface";
 
 const createEventIntoDB = async (payload: IEvent, organizer_id: number) => {
@@ -79,15 +80,74 @@ const getSingleEventFromDB = async (eventId: number) => {
   return result.rows[0];
 };
 
-const deleteEventFromDB = async (eventId: number) => {
-  const result = await pool.query(
-    `
-    DELETE FROM events WHERE id=$1
-    `,
-    [eventId],
-  );
+const deleteEventFromDB = async (eventId: number, organizerId: number) => {
+  const client = await pool.connect();
 
-  return result;
+  try {
+    await client.query("BEGIN");
+    const eventResult = await client.query(
+      `
+      SELECT
+      id,
+      organizer_id
+      FROM events
+      WHERE id=$1
+      FOR UPDATE
+      `,
+      [eventId],
+    );
+
+    // check found data or not
+    if (eventResult.rowCount === 0) {
+      throw new AppError(404, "Event not found!");
+    }
+
+    const event = eventResult.rows[0];
+    // check organizer own event or not
+    if (Number(event.organizer_id) !== Number(organizerId)) {
+      throw new AppError(403, "You are not authorized to delete this event");
+    }
+
+    // check confirmed booking
+    const eventBook = await client.query(
+      `
+      SELECT EXISTS(
+        SELECT 1
+        FROM bookings
+        WHERE event_id=$1
+        AND status = 'confirmed'
+      ) AS has_confirmed_bookings
+      `,
+      [eventId],
+    );
+
+    // check booking confirmed
+    if (eventBook.rows[0].has_confirmed_bookings) {
+      throw new AppError(
+        400,
+        "Cannot delete event because confirmed bookings exist",
+      );
+    }
+
+    // Delete event
+    const result = await client.query(
+      `
+      DELETE FROM events
+      WHERE id=$1
+      `,
+      [eventId],
+    );
+
+    // commit transition
+    await client.query("COMMIT");
+
+    return result;
+  } catch (error: any) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 };
 
 export const eventService = {
