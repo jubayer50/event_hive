@@ -12,6 +12,5 @@ export const config = {
   jwt_secret: process.env.JWT_SECRET as string,
   jwt_refresh_secret: process.env.JWT_REFRESH_SECRET as string,
   jwt_expire_in: process.env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
-  jwt_refresh_expire_in: process.env
-    .JWT_REFRESH_EXPIRES_IN as SignOptions["expiresIn"],
+  jwt_refresh_expire_in: process.env.JWT_REFRESH_EXPIRES_IN as any,
 };

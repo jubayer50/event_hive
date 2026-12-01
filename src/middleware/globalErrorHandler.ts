@@ -1,6 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
 import sendResponse from "../utils/sendResponse";
-import { JsonWebTokenError, TokenExpiredError } from "jsonwebtoken";
+import pkg from "jsonwebtoken";
+
+const { JsonWebTokenError, TokenExpiredError } = pkg;
 
 const globalErrorHandler = (
   err: any,
