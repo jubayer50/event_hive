@@ -17,6 +17,18 @@ eventRoute.get("/", eventController.getAllEvents);
 
 eventRoute.get("/:id", eventController.getSingleEvent);
 
-eventRoute.delete("/:id", authMiddleware, eventController.deleteEvent);
+eventRoute.patch(
+  "/:id",
+  authMiddleware,
+  verifyUserRole("organizer"),
+  eventController.updateEvent,
+);
+
+eventRoute.delete(
+  "/:id",
+  authMiddleware,
+  verifyUserRole("organizer"),
+  eventController.deleteEvent,
+);
 
 export default eventRoute;
