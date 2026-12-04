@@ -100,3 +100,5 @@ Base URL: `/api/v1`
 ### Repository Link : https://github.com/jubayer50/event_hive.git
 
 ### Live Link : https://event-hive-hazel.vercel.app/
+
+### Video Link : https://drive.google.com/file/d/1jyq1NoquV2EY_2DDf7JZUaiFnSkb7s4X/view?usp=sharing
